@@ -16,31 +16,40 @@ public class LessonService : ILessonService
         _context = context;
     }
 
-    public async Task<List<LessonDto>> GetAllLessonsAsync()
+    public async Task<List<LessonDto>> GetAllLessonsAsync(string userId)
     {
         var lessons = await _context.Lessons
             .AsNoTracking()
             .OrderBy(lesson => lesson.Order)
             .Include(lesson => lesson.Slides)
                 .ThenInclude(slide => slide.Elements)
+            .Include(lesson => lesson.ExerciseSet)
+                .ThenInclude(set => set!.Items)
+                    .ThenInclude(item => item.Exercise)
             .ToListAsync();
 
-        return lessons.Select(ToDto).ToList();
+        var completedLessonIds = await GetCompletedLessonIdsAsync(userId, lessons.Select(lesson => lesson.Id));
+        return lessons.Select(lesson => ToDto(lesson, completedLessonIds.Contains(lesson.Id))).ToList();
     }
 
-    public async Task<LessonDto?> GetLessonByIdAsync(int id)
+    public async Task<LessonDto?> GetLessonByIdAsync(int id, string userId)
     {
         var lesson = await _context.Lessons
             .AsNoTracking()
             .Where(lesson => lesson.Id == id)
             .Include(lesson => lesson.Slides)
                 .ThenInclude(slide => slide.Elements)
+            .Include(lesson => lesson.ExerciseSet)
+                .ThenInclude(set => set!.Items)
+                    .ThenInclude(item => item.Exercise)
             .FirstOrDefaultAsync();
 
-        return lesson is null ? null : ToDto(lesson);
+        if (lesson is null) return null;
+        var isCompleted = await _context.LessonCompletions.AnyAsync(completion => completion.UserId == userId && completion.LessonId == lesson.Id);
+        return ToDto(lesson, isCompleted);
     }
 
-    public async Task<List<LessonDto>> GetLessonsByCourseIdAsync(int courseId)
+    public async Task<List<LessonDto>> GetLessonsByCourseIdAsync(int courseId, string userId)
     {
         var lessons = await _context.Lessons
             .AsNoTracking()
@@ -48,12 +57,25 @@ public class LessonService : ILessonService
             .OrderBy(lesson => lesson.Order)
             .Include(lesson => lesson.Slides)
                 .ThenInclude(slide => slide.Elements)
+            .Include(lesson => lesson.ExerciseSet)
+                .ThenInclude(set => set!.Items)
+                    .ThenInclude(item => item.Exercise)
             .ToListAsync();
 
-        return lessons.Select(ToDto).ToList();
+        var completedLessonIds = await GetCompletedLessonIdsAsync(userId, lessons.Select(lesson => lesson.Id));
+        return lessons.Select(lesson => ToDto(lesson, completedLessonIds.Contains(lesson.Id))).ToList();
     }
 
-    private static LessonDto ToDto(Lesson lesson)
+    private async Task<HashSet<int>> GetCompletedLessonIdsAsync(string userId, IEnumerable<int> lessonIds)
+    {
+        var ids = lessonIds.ToArray();
+        return await _context.LessonCompletions.AsNoTracking()
+            .Where(completion => completion.UserId == userId && ids.Contains(completion.LessonId))
+            .Select(completion => completion.LessonId)
+            .ToHashSetAsync();
+    }
+
+    private static LessonDto ToDto(Lesson lesson, bool isCompleted)
     {
         return new LessonDto
         {
@@ -62,6 +84,22 @@ public class LessonService : ILessonService
             Title = lesson.Title,
             Description = lesson.Description,
             Order = lesson.Order,
+            ExerciseSet = !isCompleted || lesson.ExerciseSet is null ? null : new ExerciseSetDto
+            {
+                Id = lesson.ExerciseSet.Id,
+                IntroductoryInstructions = lesson.ExerciseSet.IntroductoryInstructions,
+                Items = lesson.ExerciseSet.Items.OrderBy(item => item.Order).Select(item => new ExerciseSetItemDto
+                {
+                    ExerciseId = item.ExerciseId,
+                    Order = item.Order,
+                    AdditionalInstructions = item.AdditionalInstructions,
+                    Title = item.Exercise!.Title,
+                    Instruction = item.Exercise.Instruction,
+                    Difficulty = item.Exercise.Difficulty,
+                    Type = item.Exercise.Type,
+                    PresentationData = ParseContent(item.Exercise.PresentationData)
+                }).ToList()
+            },
             Slides = lesson.Slides
                 .OrderBy(slide => slide.Order)
                 .Select(slide => new SlideDto

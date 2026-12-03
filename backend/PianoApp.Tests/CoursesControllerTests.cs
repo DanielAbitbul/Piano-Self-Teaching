@@ -79,7 +79,7 @@ public class CoursesControllerTests
         );
 
         // Act
-        var result = await controller.GetLessons(1);
+        var result = await controller.GetLessons(1, "alice");
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -99,7 +99,7 @@ public class CoursesControllerTests
         );
 
         // Act
-        var result = await controller.GetLessons(2);
+        var result = await controller.GetLessons(2, "alice");
 
         // Assert
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
@@ -118,7 +118,7 @@ public class CoursesControllerTests
         );
 
         // Act
-        var result = await controller.GetLessons(999);
+        var result = await controller.GetLessons(999, "alice");
 
         // Assert
         Assert.IsType<NotFoundResult>(result.Result);
@@ -176,18 +176,18 @@ public class CoursesControllerTests
             }
         ];
 
-        public Task<List<LessonDto>> GetAllLessonsAsync()
+        public Task<List<LessonDto>> GetAllLessonsAsync(string userId)
         {
             return Task.FromResult(_lessons);
         }
 
-        public Task<LessonDto?> GetLessonByIdAsync(int id)
+        public Task<LessonDto?> GetLessonByIdAsync(int id, string userId)
         {
             var lesson = _lessons.FirstOrDefault(lesson => lesson.Id == id);
             return Task.FromResult(lesson);
         }
 
-        public Task<List<LessonDto>> GetLessonsByCourseIdAsync(int courseId)
+        public Task<List<LessonDto>> GetLessonsByCourseIdAsync(int courseId, string userId)
         {
             var lessons = _lessons
                 .Where(lesson => lesson.CourseId == courseId)

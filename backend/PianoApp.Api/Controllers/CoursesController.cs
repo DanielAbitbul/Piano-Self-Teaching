@@ -41,7 +41,7 @@ public class CoursesController : ControllerBase
     }
 
     [HttpGet("{id}/lessons")]
-    public async Task<ActionResult<IEnumerable<LessonDto>>> GetLessons(int id)
+    public async Task<ActionResult<IEnumerable<LessonDto>>> GetLessons(int id, [FromQuery] string userId)
     {
         var course = await _courseService.GetCourseByIdAsync(id);
 
@@ -50,7 +50,7 @@ public class CoursesController : ControllerBase
             return NotFound();
         }
 
-        var lessons = await _lessonService.GetLessonsByCourseIdAsync(id);
+        var lessons = await _lessonService.GetLessonsByCourseIdAsync(id, userId);
 
         return Ok(lessons);
     }

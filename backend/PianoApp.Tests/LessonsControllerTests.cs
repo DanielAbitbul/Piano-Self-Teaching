@@ -13,7 +13,7 @@ public class LessonsControllerTests
     {
         var controller = new LessonsController(new FakeLessonService());
 
-        var result = await controller.Get();
+        var result = await controller.Get("alice");
 
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
         var lessons = Assert.IsAssignableFrom<IEnumerable<LessonDto>>(okResult.Value);
@@ -26,7 +26,7 @@ public class LessonsControllerTests
     {
         var controller = new LessonsController(new FakeLessonService());
 
-        var result = await controller.GetById(999);
+        var result = await controller.GetById(999, "alice");
 
         Assert.IsType<NotFoundResult>(result.Result);
     }
@@ -36,7 +36,7 @@ public class LessonsControllerTests
     {
         var controller = new LessonsController(new FakeLessonService());
 
-        var result = await controller.GetById(1);
+        var result = await controller.GetById(1, "alice");
 
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
         var lesson = Assert.IsType<LessonDto>(okResult.Value);
@@ -109,7 +109,7 @@ public class LessonsControllerTests
             }
         ];
 
-        public Task<List<LessonDto>> GetAllLessonsAsync() => Task.FromResult(_lessons);
+        public Task<List<LessonDto>> GetAllLessonsAsync(string userId) => Task.FromResult(_lessons);
 
         private static JsonElement ParseContent(string content)
         {
@@ -117,10 +117,10 @@ public class LessonsControllerTests
             return document.RootElement.Clone();
         }
 
-        public Task<LessonDto?> GetLessonByIdAsync(int id) =>
+        public Task<LessonDto?> GetLessonByIdAsync(int id, string userId) =>
             Task.FromResult(_lessons.FirstOrDefault(lesson => lesson.Id == id));
 
-        public Task<List<LessonDto>> GetLessonsByCourseIdAsync(int courseId) =>
+        public Task<List<LessonDto>> GetLessonsByCourseIdAsync(int courseId, string userId) =>
             Task.FromResult(_lessons.Where(lesson => lesson.CourseId == courseId).ToList());
     }
 }

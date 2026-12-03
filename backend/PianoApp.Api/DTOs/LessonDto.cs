@@ -13,4 +13,6 @@ public class LessonDto
     public int Order { get; set; }
 
     public List<SlideDto> Slides { get; set; } = [];
+
+    public ExerciseSetDto? ExerciseSet { get; set; }
 }

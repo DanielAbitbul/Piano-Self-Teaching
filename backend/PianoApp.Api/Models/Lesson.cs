@@ -14,5 +14,9 @@ public class Lesson
 
     public Course? Course { get; set; }
 
+    public ExerciseSet? ExerciseSet { get; set; }
+
+    public ICollection<LessonCompletion> Completions { get; set; } = new List<LessonCompletion>();
+
     public ICollection<Slide> Slides { get; set; } = new List<Slide>();
 }

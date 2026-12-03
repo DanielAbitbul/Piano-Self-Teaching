@@ -22,6 +22,7 @@ builder.Services.AddDbContext<PianoAppDbContext>(options =>
 );
 builder.Services.AddScoped<ILessonService, LessonService>();
 builder.Services.AddScoped<ICourseService, CourseService>();
+builder.Services.AddScoped<PracticeService>();
 builder.Services.Configure<PianoAppOptions>(
     builder.Configuration.GetSection("PianoApp")
 );

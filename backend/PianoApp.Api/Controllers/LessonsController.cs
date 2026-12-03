@@ -16,16 +16,16 @@ public class LessonsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<LessonDto>>> Get()
+    public async Task<ActionResult<IEnumerable<LessonDto>>> Get([FromQuery] string userId)
     {
-        var lessons = await _lessonService.GetAllLessonsAsync();
+        var lessons = await _lessonService.GetAllLessonsAsync(userId);
         return Ok(lessons);
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<LessonDto>> GetById(int id)
+    public async Task<ActionResult<LessonDto>> GetById(int id, [FromQuery] string userId)
     {
-        var lesson = await _lessonService.GetLessonByIdAsync(id);
+        var lesson = await _lessonService.GetLessonByIdAsync(id, userId);
 
         if (lesson == null)
         {

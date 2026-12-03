@@ -61,7 +61,7 @@ public class LessonServiceTests
         var service = new LessonService(context);
 
         // Act
-        var lessons = await service.GetAllLessonsAsync();
+        var lessons = await service.GetAllLessonsAsync("learner");
 
         // Assert
         Assert.Equal(3, lessons.Count);
@@ -125,7 +125,7 @@ public class LessonServiceTests
         var service = new LessonService(context);
 
         // Act
-        var lessons = await service.GetLessonsByCourseIdAsync(1);
+        var lessons = await service.GetLessonsByCourseIdAsync(1, "learner");
 
         // Assert
         Assert.Equal(2, lessons.Count);
@@ -206,7 +206,7 @@ public class LessonServiceTests
         await context.SaveChangesAsync();
 
         var service = new LessonService(context);
-        var lesson = await service.GetLessonByIdAsync(1);
+        var lesson = await service.GetLessonByIdAsync(1, "learner");
 
         Assert.NotNull(lesson);
         Assert.Equal("Ordered Content", lesson.Title);
